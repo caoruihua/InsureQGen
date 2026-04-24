@@ -1,0 +1,15 @@
+api:
+  base_url: "https://api.deepseek.com/v1"
+  model: "deepseek-chat"
+  api_key_env: "DEEPSEEK_API_KEY"
+  max_retries: 3
+  qps_limit: 2
+
+generation:
+  output_mode: separate
+  output_dir: ./output/
+  questions_per_chapter: 5
+
+logging:
+  level: INFO
+  file: logs/error.log
