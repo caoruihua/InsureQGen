@@ -1,0 +1,23 @@
+api:
+  active_provider: "deepseek"
+  max_retries: 3
+  qps_limit: 2
+
+providers:
+  deepseek:
+    base_url: "https://api.deepseek.com/v1"
+    model: "deepseek-chat"
+    api_key: "sk-53d7889cd8d44490960deb0a6cd84520"
+  kimi:
+    base_url: "https://api.moonshot.cn/v1"
+    model: "moonshot-v1-8k"
+    api_key: ""
+
+generation:
+  output_mode: separate
+  output_dir: ./output/
+  questions_per_chapter: 5
+
+logging:
+  level: INFO
+  file: logs/error.log
