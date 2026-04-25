@@ -37,13 +37,21 @@ def load_config(path: str = "config.yaml") -> dict:
 
 def create_api_client(config: dict) -> OpenAI:
     api_config = config.get("api", {})
-    api_key = os.environ.get(api_config.get("api_key_env", "DEEPSEEK_API_KEY"))
+    active_provider = api_config.get("active_provider")
+    if not active_provider:
+        raise ValueError("active_provider not set in config")
+
+    provider_config = config.get("providers", {}).get(active_provider)
+    if not provider_config:
+        raise ValueError(f"provider '{active_provider}' not found in providers")
+
+    api_key = provider_config.get("api_key", "")
     if not api_key:
-        raise ValueError(f"API key not found in environment variable: {api_config.get('api_key_env')}")
+        raise ValueError(f"api_key is empty for provider '{active_provider}'")
 
     return OpenAI(
         api_key=api_key,
-        base_url=api_config.get("base_url", "https://api.deepseek.com/v1"),
+        base_url=provider_config.get("base_url", "https://api.deepseek.com/v1"),
     )
 
 
@@ -101,7 +109,9 @@ def process_single_pdf(pdf_path: str, client: OpenAI, config: dict) -> list:
 
     # Step 6: Generate Q&A for each chapter
     api_config = config.get("api", {})
-    model = api_config.get("model", "deepseek-chat")
+    active_provider = api_config.get("active_provider", "deepseek")
+    provider_config = config.get("providers", {}).get(active_provider, {})
+    model = provider_config.get("model", "deepseek-chat")
     qps_limit = api_config.get("qps_limit", 2)
     questions_count = config.get("generation", {}).get("questions_per_chapter", 5)
 
