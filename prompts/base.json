@@ -2,6 +2,12 @@
   "name": "base",
   "dimensions": [
     {
+      "category": "必问问题",
+      "questions": [
+        "这款产品的保险责任有哪些？"
+      ]
+    },
+    {
       "category": "规则类",
       "questions": [
         "这款产品的犹豫期是多久？",

@@ -3,6 +3,12 @@
   "description": "寿险销售话术提问模板",
   "dimensions": [
     {
+      "category": "必问问题",
+      "questions": [
+        "这款产品的保险责任有哪些？"
+      ]
+    },
+    {
       "category": "利益类",
       "questions": [
         "保额是多少？",
