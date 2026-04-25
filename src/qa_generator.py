@@ -9,19 +9,25 @@ def generate_qa_for_chapter(
     chapter_title: str,
     chapter_content: str,
     system_prompt: str,
+    product_name: str = "",
     questions_count: int = 5,
     qps_limit: int = 2,
 ) -> List[Dict[str, str]]:
     """Generate Q&A pairs for a single chapter using LLM API."""
-    user_prompt = f"""请根据以下保险条款章节内容，生成 {questions_count} 个销售话术问答对。
+    user_prompt = f"""请根据以下《{product_name}》保险条款章节内容，生成 {questions_count} 个内部查询问答对。
 
+保险产品名称：{product_name}
 章节标题：{chapter_title}
 
 条款内容：
 {chapter_content}
 
-请以 JSON 数组格式输出，每个元素包含 question、expect_answer、source_text 三个字段。
-确保 source_text 是条款中的原文依据。"""
+要求：
+1. 每个 question 必须包含保险产品全称《{product_name}》
+2. 每个 expect_answer 要客观、准确地陈述条款内容，不要添加销售话术或主观评价
+3. source_text 必须是条款中的原文片段
+
+请以 JSON 数组格式输出，每个元素包含 question、expect_answer、source_text 三个字段。"""
 
     try:
         response = client.chat.completions.create(

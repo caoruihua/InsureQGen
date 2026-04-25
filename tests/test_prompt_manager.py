@@ -14,6 +14,7 @@ def test_load_base_fallback():
 
 def test_build_system_prompt():
     template = load_prompt_template("annuity")
-    prompt = build_system_prompt(template)
-    assert "年金险" in prompt or "annuity" in prompt
+    prompt = build_system_prompt(template, product_name="测试年金险")
+    assert "测试年金险" in prompt
     assert "question" in prompt.lower()
+    assert "客观" in prompt

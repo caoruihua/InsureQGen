@@ -47,6 +47,29 @@ def create_api_client(config: dict) -> OpenAI:
     )
 
 
+def extract_product_name(filename: str) -> str:
+    """Extract product name from PDF filename.
+
+    Example: 'Annu10734-友邦鑫友相伴青春版2.0年金保险(分红型).pdf'
+    -> '友邦鑫友相伴青春版2.0年金保险（分红型）'
+    """
+    # Remove .pdf extension
+    name = Path(filename).stem
+
+    # Remove common prefix patterns like 'Annu10734-', 'P-123-', etc.
+    # Look for the first Chinese character or alphabetic product name
+    if '-' in name:
+        # Split by dash and take the part after the first dash
+        parts = name.split('-', 1)
+        if len(parts) > 1 and any('一' <= c <= '鿿' for c in parts[1]):
+            name = parts[1]
+
+    # Convert half-width parentheses to full-width for better Chinese typography
+    name = name.replace('(', '（').replace(')', '）')
+
+    return name
+
+
 def process_single_pdf(pdf_path: str, client: OpenAI, config: dict) -> list:
     """Process a single PDF and return all Q&A pairs."""
     logger = logging.getLogger(__name__)
@@ -56,15 +79,19 @@ def process_single_pdf(pdf_path: str, client: OpenAI, config: dict) -> list:
     text = extract_text_from_pdf(pdf_path)
     logger.info(f"Extracted {len(text)} characters")
 
-    # Step 2: Classify policy type
+    # Step 2: Extract product name from filename
+    product_name = extract_product_name(os.path.basename(pdf_path))
+    logger.info(f"Product name: {product_name}")
+
+    # Step 3: Classify policy type
     policy_type = classify_policy(text, os.path.basename(pdf_path))
     logger.info(f"Detected policy type: {policy_type}")
 
-    # Step 3: Load prompt template
+    # Step 4: Load prompt template
     template = load_prompt_template(policy_type)
-    system_prompt = build_system_prompt(template)
+    system_prompt = build_system_prompt(template, product_name)
 
-    # Step 4: Split chapters
+    # Step 5: Split chapters
     chapters = split_into_chapters(text)
     logger.info(f"Split into {len(chapters)} chapters")
 
@@ -72,7 +99,7 @@ def process_single_pdf(pdf_path: str, client: OpenAI, config: dict) -> list:
         logger.warning("No chapters found, treating as single document")
         chapters = [("全文", text)]
 
-    # Step 5: Generate Q&A for each chapter
+    # Step 6: Generate Q&A for each chapter
     api_config = config.get("api", {})
     model = api_config.get("model", "deepseek-chat")
     qps_limit = api_config.get("qps_limit", 2)
@@ -87,6 +114,7 @@ def process_single_pdf(pdf_path: str, client: OpenAI, config: dict) -> list:
             chapter_title=title,
             chapter_content=content,
             system_prompt=system_prompt,
+            product_name=product_name,
             questions_count=questions_count,
             qps_limit=qps_limit,
         )
