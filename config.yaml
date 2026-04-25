@@ -1,9 +1,17 @@
 api:
-  base_url: "https://api.deepseek.com/v1"
-  model: "deepseek-chat"
-  api_key_env: "DEEPSEEK_API_KEY"
+  active_provider: "deepseek"
   max_retries: 3
   qps_limit: 2
+
+providers:
+  deepseek:
+    base_url: "https://api.deepseek.com/v1"
+    model: "deepseek-chat"
+    api_key: "sk-53d7889cd8d44490960deb0a6cd84520"
+  kimi:
+    base_url: "https://api.moonshot.cn/v1"
+    model: "moonshot-v1-8k"
+    api_key: ""
 
 generation:
   output_mode: separate
