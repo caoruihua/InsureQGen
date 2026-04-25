@@ -33,6 +33,8 @@ def build_system_prompt(template: Dict[str, Any], product_name: str = "") -> str
     for dim in template.get("dimensions", []):
         lines.append(f"\n【{dim['category']}】")
         for q in dim.get("questions", []):
+            if product_name:
+                q = q.replace("这款产品", f"《{product_name}》")
             lines.append(f"- {q}")
 
     return "\n".join(lines)
