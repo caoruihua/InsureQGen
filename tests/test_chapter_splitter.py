@@ -12,11 +12,11 @@ def test_split_standard_chapters():
 第四条 保险责任在本合同有效期内...
 """
     chapters = split_into_chapters(text)
-    # All chapter and article headings are now split independently
-    assert len(chapters) == 6
+    # Traditional format: only chapters are split, articles remain as content
+    assert len(chapters) == 2
     assert chapters[0][0] == "第一章 保险合同构成"
-    assert chapters[1][0] == "第一条 合同组成本保险合同由保险单..."
-    assert chapters[3][0] == "第二章 保险责任"
+    assert "第一条" in chapters[0][1]
+    assert chapters[1][0] == "第二章 保险责任"
 
 
 def test_split_article_only():
